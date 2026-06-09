@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalidadSalud — Sistema de Gestión de Calidad</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/iconfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#0F6E56;--green-light:#E1F5EE;--green-dark:#085041;--green-mid:#1D9E75;
+  --blue:#185FA5;--blue-light:#E6F1FB;--amber:#854F0B;--amber-light:#FAEEDA;
+  --coral:#993C1D;--coral-light:#FAECE7;--red:#A32D2D;--red-light:#FCEBEB;
+  --teal:#085041;
+  --bg:#F7F8FA;--bg2:#FFFFFF;--bg3:#F0F2F5;
+  --border:#E2E5EA;--border2:#CDD1D8;
+  --text1:#111827;--text2:#4B5563;--text3:#9CA3AF;
+  --radius:10px;--radius-sm:6px;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+}
+body{font-family:var(--font);font-size:14px;background:var(--bg);color:var(--text1)}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+/* TOPBAR */
+.topbar{background:var(--green);padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-logo span{font-size:16px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.topbar-logo small{font-size:10px;color:rgba(255,255,255,.65);display:block;line-height:1.2}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-right span{font-size:12px;color:rgba(255,255,255,.8)}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+/* LAYOUT */
+.body-wrap{display:flex;flex:1;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:200px;background:var(--bg2);border-right:1px solid var(--border);padding:.75rem 0;flex-shrink:0;overflow-y:auto}
+.sidebar-section{padding:.6rem 1rem .3rem;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.nav-item{display:flex;align-items:center;gap:9px;padding:.6rem 1rem;cursor:pointer;font-size:13px;color:var(--text2);border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{background:var(--bg3);color:var(--text1)}
+.nav-item.active{background:var(--green-light);color:var(--green);border-left-color:var(--green);font-weight:500}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--green-light);color:var(--green);padding:1px 7px;border-radius:20px;font-weight:600}
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:1.25rem}
+.page{display:none}.page.active{display:block}
+/* BREADCRUMB */
+.bc{font-size:12px;color:var(--text3);margin-bottom:1rem;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bc-link{color:var(--green);cursor:pointer}
+.bc-link:hover{text-decoration:underline}
+.bc-sep{color:var(--text3)}
+.bc-cur{color:var(--text2)}
+/* SECTION TITLE */
+.sec-title{font-size:13px;font-weight:600;color:var(--text1);margin-bottom:.85rem}
+/* CARDS */
+.mod-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:.6rem;transition:border-color .12s,box-shadow .12s}
+.mod-card:hover{border-color:var(--green-mid);box-shadow:0 2px 8px rgba(15,110,86,.08)}
+.mico{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ig{background:var(--green-light);color:var(--green)}.ib{background:var(--blue-light);color:var(--blue)}
+.ia{background:var(--amber-light);color:var(--amber)}.ic{background:var(--coral-light);color:var(--coral)}.it{background:var(--green-light);color:var(--teal)}
+.mod-info h4{font-size:13px;font-weight:500;color:var(--text1)}
+.mod-info p{font-size:11px;color:var(--text2);margin-top:3px}
+.arr{margin-left:auto;color:var(--text3);font-size:17px;flex-shrink:0}
+/* FOLDER HEADER */
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.fh i{font-size:22px;color:var(--green)}
+.fh h3{font-size:16px;font-weight:600;color:var(--text1)}
+/* DOC TYPES */
+.dt{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem 1rem;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:.5rem;transition:border-color .12s}
+.dt:hover{border-color:var(--green-mid)}
+.dt i{font-size:16px;color:var(--text3)}
+.dt span{flex:1;font-size:13px;color:var(--text1)}
+.dc{font-size:11px;color:var(--text3);background:var(--bg3);padding:2px 9px;border-radius:20px}
+/* FILES */
+.fi{display:flex;align-items:center;gap:10px;padding:.7rem .9rem;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.5rem;background:var(--bg2);transition:border-color .12s}
+.fi:hover{border-color:var(--green-mid)}
+.fi-name{flex:1;font-size:13px;color:var(--green);cursor:pointer}
+.fi-name:hover{text-decoration:underline}
+.fi-date{font-size:11px;color:var(--text3);margin-right:4px}
+.fi-dl,.fi-trash{font-size:17px;color:var(--text3);cursor:pointer;padding:3px;border-radius:4px;transition:color .12s}
+.fi-dl:hover{color:var(--green)}.fi-trash:hover{color:var(--red)}
+.fi-icon{font-size:20px;flex-shrink:0}
+.fi-icon.pdf{color:#E24B4A}.fi-icon.doc{color:var(--blue)}
+/* SUBFOLDER */
+.sf{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem 1rem;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:.5rem;transition:border-color .12s}
+.sf:hover{border-color:var(--green-mid)}
+.sf i{font-size:17px;color:#EF9F27}
+.sf span{flex:1;font-size:13px;color:var(--text1)}
+.sf small{font-size:11px;color:var(--text3)}
+.add-f{border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:.5rem;transition:background .12s}
+.add-f:hover{background:var(--bg3)}
+.add-f i{font-size:15px;color:var(--text3)}
+.add-f span{font-size:13px;color:var(--text3)}
+/* IMPL CARDS */
+.ic-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem;margin-bottom:.6rem;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .12s,box-shadow .12s}
+.ic-card:hover{border-color:var(--green-mid);box-shadow:0 2px 8px rgba(15,110,86,.08)}
+.ic-info{flex:1}
+.ic-info h4{font-size:13px;font-weight:500;color:var(--text1)}
+.ic-info p{font-size:11px;color:var(--text2);margin-top:3px}
+.st{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;flex-shrink:0}
+.s-ok{background:var(--green-light);color:var(--green)}.s-pend{background:var(--amber-light);color:var(--amber)}.s-alert{background:var(--red-light);color:var(--red)}
+/* BUTTONS */
+.btn-p{background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);padding:.6rem 1rem;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px;width:100%;justify-content:center;margin-bottom:.65rem;transition:background .12s}
+.btn-p:hover{background:var(--green-dark)}
+.btn-s{background:transparent;color:var(--green);border:1.5px solid var(--green-mid);border-radius:var(--radius-sm);padding:.6rem 1rem;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px;width:100%;justify-content:center;margin-bottom:.65rem;transition:background .12s}
+.btn-s:hover{background:var(--green-light)}
+.btn-excel{background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:.45rem 1rem;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .12s}
+.btn-excel:hover{background:#144e8a}
+/* DASHBOARD */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem}
+.kpi-num{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.kpi-label{font-size:11px;color:var(--text2);margin-top:3px}
+.kpi.g .kpi-num{color:var(--green)}.kpi.b .kpi-num{color:var(--blue)}.kpi.a .kpi-num{color:var(--amber)}.kpi.r .kpi-num{color:var(--red)}
+/* SEMAFORO */
+.sem-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.25rem}
+.sem-hdr{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+.sem-hdr span{font-size:13px;font-weight:600;color:var(--text1)}
+.sem-exp{font-size:12px;color:var(--green);cursor:pointer;background:none;border:none;display:flex;align-items:center;gap:5px;font-weight:500;padding:4px 8px;border-radius:var(--radius-sm)}
+.sem-exp:hover{background:var(--green-light)}
+.sem-row{display:flex;align-items:center;gap:10px;padding:.6rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.sem-row:last-child{border-bottom:none}
+.sem-row:hover{background:var(--bg3)}
+.sdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dg{background:var(--green-mid)}.da{background:#EF9F27}.dr{background:#E24B4A}
+.sem-name{flex:1;font-size:12px;color:var(--text1)}
+.sem-st{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.ss-g{background:var(--green-light);color:var(--green)}.ss-a{background:var(--amber-light);color:var(--amber)}.ss-r{background:var(--red-light);color:var(--red)}
+/* ACTIVITY */
+.act-list{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.25rem}
+.act-item{display:flex;align-items:center;gap:10px;padding:.7rem 1rem;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.act-text{flex:1;font-size:12px;color:var(--text1)}
+.act-time{font-size:11px;color:var(--text3)}
+/* QA */
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.qa{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.qa:hover{border-color:var(--green-mid);box-shadow:0 2px 8px rgba(15,110,86,.08)}
+.qa i{font-size:20px;color:var(--green)}
+.qa span{font-size:12px;font-weight:500;color:var(--text1);line-height:1.35}
+/* LISTADO MAESTRO */
+.lmd-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;gap:8px;flex-wrap:wrap}
+.lmd-toolbar h2{font-size:18px;font-weight:700;color:var(--text1)}
+.lmd-filters{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.lmd-filter{font-size:11px;padding:4px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--text2);background:transparent;font-weight:500;transition:all .12s}
+.lmd-filter:hover{border-color:var(--green-mid);color:var(--green)}
+.lmd-filter.active{background:var(--green-light);color:var(--green);border-color:var(--green-mid)}
+.lmd-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:.65rem;overflow:hidden;transition:border-color .12s}
+.lmd-card:hover{border-color:var(--border2)}
+.lmd-card-head{display:flex;align-items:flex-start;gap:10px;padding:.9rem 1rem;cursor:pointer}
+.lmd-code{font-size:11px;font-weight:600;color:var(--blue);background:var(--blue-light);padding:3px 9px;border-radius:6px;flex-shrink:0;margin-top:1px;font-family:monospace}
+.lmd-doc-info{flex:1}
+.lmd-doc-name{font-size:13px;font-weight:500;color:var(--green);cursor:pointer;line-height:1.35}
+.lmd-doc-name:hover{text-decoration:underline}
+.lmd-doc-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lmd-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.lt-g{background:var(--green-light);color:var(--green)}.lt-b{background:var(--blue-light);color:var(--blue)}.lt-a{background:var(--amber-light);color:var(--amber)}
+.lt-tipo{background:var(--bg3);color:var(--text2)}
+.lt-vig{background:var(--green-light);color:var(--green)}.lt-obs{background:var(--red-light);color:var(--red)}
+.lmd-ver{font-size:12px;font-weight:700;color:var(--text1);flex-shrink:0;margin-top:2px}
+.lmd-actions{display:flex;gap:5px;flex-shrink:0;margin-top:2px}
+.lmd-actions i{font-size:17px;color:var(--text3);cursor:pointer;padding:3px;border-radius:4px;transition:color .12s}
+.lmd-actions i:hover{color:var(--green)}
+.lmd-hist{display:none;border-top:1px solid var(--border);padding:.85rem 1rem;background:var(--bg3)}
+.lmd-hist.open{display:block}
+.hist-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.65rem}
+.hist-row{display:grid;grid-template-columns:32px 72px 100px 1fr;gap:8px;padding:.4rem 0;border-bottom:1px solid var(--border);font-size:11px;align-items:start}
+.hist-row:last-child{border-bottom:none}
+.hist-ver{font-weight:700;color:var(--blue)}
+.hist-date{color:var(--text3)}
+.hist-resp{color:var(--text2)}
+.hist-cambio{color:var(--text1)}
+.hist-prox{font-size:10px;color:var(--amber);background:var(--amber-light);padding:3px 9px;border-radius:8px;margin-top:.6rem;display:inline-block;font-weight:500}
+/* CLAUDE */
+.cl-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.cl-head{background:var(--green-light);padding:.85rem 1rem;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border)}
+.cl-head i{font-size:20px;color:var(--green)}
+.cl-head span{font-size:13px;font-weight:600;color:var(--green)}
+.cl-msgs{padding:.85rem 1rem;display:flex;flex-direction:column;gap:.85rem;min-height:180px}
+.msg{max-width:86%;padding:.65rem .95rem;border-radius:12px;font-size:13px;line-height:1.55}
+.msg.bot{background:var(--bg3);color:var(--text1);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.msg.usr{background:var(--green);color:#fff;align-self:flex-end;border-radius:12px 4px 12px 12px}
+.cl-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 1rem .85rem}
+.chip{font-size:11px;padding:4px 11px;border:1.5px solid var(--green-mid);border-radius:20px;color:var(--green);cursor:pointer;font-weight:500;transition:background .12s}
+.chip:hover{background:var(--green-light)}
+.cl-input{display:flex;gap:9px;padding:.85rem 1rem;border-top:1px solid var(--border)}
+.cl-input input{flex:1;padding:.55rem .85rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--bg3);color:var(--text1);outline:none;font-family:var(--font)}
+.cl-input input:focus{border-color:var(--green-mid)}
+.cl-input button{background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);padding:.55rem 1rem;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s}
+.cl-input button:hover{background:var(--green-dark)}
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1F4E39;color:#fff;font-size:13px;font-weight:500;padding:.65rem 1.5rem;border-radius:20px;display:none;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{display:block}
+@media(max-width:600px){
+  .sidebar{width:160px}
+  .kpi-row,.qa-grid{grid-template-columns:1fr 1fr}
+  .hist-row{grid-template-columns:32px 65px 1fr}
+  .hist-resp{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <i class="ti ti-heart-rate-monitor" style="color:#fff;font-size:22px"></i>
+      <div><span>CalidadSalud</span><small>Clínicos Zomac S.A.S.</small></div>
+    </div>
+    <div class="topbar-right">
+      <span>Asesor</span>
+      <div class="avatar">AQ</div>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <div class="sidebar">
+      <div class="sidebar-section">Principal</div>
+      <div class="nav-item active" id="n-dash" onclick="P('dash',this)"><i class="ti ti-layout-dashboard"></i>Inicio</div>
+      <div class="nav-item" id="n-lmd" onclick="P('lmd',this)"><i class="ti ti-table-export"></i>Listado Maestro</div>
+      <div class="sidebar-section">Macroprocesos</div>
+      <div class="nav-item" id="n-ger" onclick="P('ger',this)"><i class="ti ti-building"></i>Gerencial</div>
+      <div class="nav-item" id="n-mis" onclick="P('mis',this)"><i class="ti ti-stethoscope"></i>Misional</div>
+      <div class="nav-item" id="n-apo" onclick="P('apo',this)"><i class="ti ti-tools"></i>Apoyo</div>
+      <div class="sidebar-section">Calidad</div>
+      <div class="nav-item" id="n-imp" onclick="P('imp',this)"><i class="ti ti-clipboard-check"></i>Implementación<span class="nav-badge" id="badge-imp">7</span></div>
+      <div class="nav-item" id="n-ai" onclick="P('ai',this)"><i class="ti ti-robot"></i>Asistente IA</div>
+    </div>
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="pg-dash">
+        <div style="margin-bottom:1.25rem">
+          <div style="font-size:20px;font-weight:700;color:var(--text1)">Bienvenido</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:4px">Resumen del sistema · Junio 2025</div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi g"><div class="kpi-num">78%</div><div class="kpi-label">Documentos cargados</div></div>
+          <div class="kpi b"><div class="kpi-num">9/16</div><div class="kpi-label">Módulos al día</div></div>
+          <div class="kpi a"><div class="kpi-num">5</div><div class="kpi-label">Pendientes</div></div>
+          <div class="kpi r"><div class="kpi-num">2</div><div class="kpi-label">Vencidos</div></div>
+        </div>
+        <div class="sem-wrap">
+          <div class="sem-hdr"><span>Cumplimiento — 16 criterios de implementación</span><button class="sem-exp" onclick="showToast('Exportando pantalla de cumplimiento...')"><i class="ti ti-camera" style="font-size:14px"></i>Exportar</button></div>
+          <div id="sem-list"></div>
+        </div>
+        <div class="sec-title">Acciones rápidas</div>
+        <div class="qa-grid">
+          <div class="qa" onclick="P('ai',document.getElementById('n-ai'))"><i class="ti ti-file-plus"></i><span>Generar formato de auditoría</span></div>
+          <div class="qa" onclick="P('lmd',document.getElementById('n-lmd'))"><i class="ti ti-table-export"></i><span>Listado Maestro de Documentos</span></div>
+          <div class="qa" onclick="P('imp',document.getElementById('n-imp'))"><i class="ti ti-clipboard-check"></i><span>Ver implementación</span></div>
+          <div class="qa" onclick="P('ai',document.getElementById('n-ai'))"><i class="ti ti-send"></i><span>Enviar informe a gerencia</span></div>
+        </div>
+        <div class="sec-title">Actividad reciente</div>
+        <div class="act-list">
+          <div class="act-item"><div class="adot dg"></div><div class="act-text">Auditoría lavado de manos — completada</div><div class="act-time">Hoy</div></div>
+          <div class="act-item"><div class="adot da"></div><div class="act-text">Comité de Farmacia — acta pendiente</div><div class="act-time">Ayer</div></div>
+          <div class="act-item"><div class="adot" style="background:#378ADD"></div><div class="act-text">PR-OFT-04 actualizado a versión 3</div><div class="act-time">Lun</div></div>
+          <div class="act-item"><div class="adot dr"></div><div class="act-text">Indicadores Res. 0256 — reporte vencido</div><div class="act-time">Vie</div></div>
+        </div>
+      </div>
+
+      <!-- LISTADO MAESTRO -->
+      <div class="page" id="pg-lmd">
+        <div class="bc"><span class="bc-cur">Listado Maestro de Documentos</span></div>
+        <div class="lmd-toolbar">
+          <h2>Listado Maestro</h2>
+          <button class="btn-excel" onclick="showToast('Exportando Listado_Maestro_Jun2025.xlsx...')"><i class="ti ti-file-spreadsheet"></i>Exportar Excel</button>
+        </div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:.9rem">Toca el nombre del documento para abrirlo. Toca <i class="ti ti-history" style="font-size:13px;vertical-align:-2px"></i> para ver el historial de versiones y cambios.</p>
+        <div class="lmd-filters">
+          <div class="lmd-filter active" onclick="filterLMD('todos',this)">Todos</div>
+          <div class="lmd-filter" onclick="filterLMD('Gerencial',this)">Gerencial</div>
+          <div class="lmd-filter" onclick="filterLMD('Misional',this)">Misional</div>
+          <div class="lmd-filter" onclick="filterLMD('Apoyo',this)">Apoyo</div>
+          <div class="lmd-filter" onclick="filterLMD('Vigente',this)">Vigentes</div>
+          <div class="lmd-filter" onclick="filterLMD('Obsoleto',this)">Obsoletos</div>
+        </div>
+        <div id="lmd-list"></div>
+      </div>
+
+      <!-- GERENCIAL -->
+      <div class="page" id="pg-ger">
+        <div class="bc"><span class="bc-cur">Macroprocesos › Gerencial</span></div>
+        <div class="sec-title">Selecciona un proceso</div>
+        <div class="mod-card" onclick="goProc('ger','Gerencial','Gestión Gerencial')"><div class="mico ig"><i class="ti ti-briefcase"></i></div><div class="mod-info"><h4>Gestión Gerencial</h4><p>12 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('ger','Gerencial','Sistema Integrado de Gestión')"><div class="mico ib"><i class="ti ti-settings"></i></div><div class="mod-info"><h4>Sistema Integrado de Gestión</h4><p>8 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+      </div>
+
+      <!-- MISIONAL -->
+      <div class="page" id="pg-mis">
+        <div class="bc"><span class="bc-cur">Macroprocesos › Misional</span></div>
+        <div class="sec-title">Selecciona un proceso</div>
+        <div class="mod-card" onclick="goProc('mis','Misional','Atención de Gastroenterología')"><div class="mico ig"><i class="ti ti-stethoscope"></i></div><div class="mod-info"><h4>Atención de Gastroenterología</h4><p>18 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('mis','Misional','Atención de Oftalmología')"><div class="mico ib"><i class="ti ti-eye"></i></div><div class="mod-info"><h4>Atención de Oftalmología</h4><p>21 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('mis','Misional','Seguridad del Paciente')"><div class="mico ic"><i class="ti ti-shield-check"></i></div><div class="mod-info"><h4>Seguridad del Paciente</h4><p>14 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+      </div>
+
+      <!-- APOYO -->
+      <div class="page" id="pg-apo">
+        <div class="bc"><span class="bc-cur">Macroprocesos › Apoyo</span></div>
+        <div class="sec-title">Selecciona un proceso</div>
+        <div class="mod-card" onclick="goProc('apo','Apoyo','Gestión de Talento Humano')"><div class="mico ig"><i class="ti ti-users"></i></div><div class="mod-info"><h4>Gestión de Talento Humano</h4><p>9 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('apo','Apoyo','Servicio Farmacéutico')"><div class="mico ia"><i class="ti ti-pill"></i></div><div class="mod-info"><h4>Servicio Farmacéutico</h4><p>11 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('apo','Apoyo','Gestión Financiera y Cuentas')"><div class="mico ib"><i class="ti ti-coin"></i></div><div class="mod-info"><h4>Gestión Financiera y Cuentas</h4><p>6 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('apo','Apoyo','SIUA')"><div class="mico ic"><i class="ti ti-chart-bar"></i></div><div class="mod-info"><h4>SIUA</h4><p>4 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+        <div class="mod-card" onclick="goProc('apo','Apoyo','Gestión Mantenimiento y TIC')"><div class="mico it"><i class="ti ti-tools"></i></div><div class="mod-info"><h4>Gestión Mantenimiento y TIC</h4><p>7 documentos cargados</p></div><i class="ti ti-chevron-right arr"></i></div>
+      </div>
+
+      <!-- TIPOS DOC -->
+      <div class="page" id="pg-tipos">
+        <div class="bc" id="bc-tipos"></div>
+        <div class="fh"><i class="ti ti-folder-open"></i><h3 id="tipos-title"></h3></div>
+        <div id="tipos-list"></div>
+        <button class="btn-p"><i class="ti ti-upload"></i>Cargar nuevo documento</button>
+      </div>
+
+      <!-- ARCHIVOS -->
+      <div class="page" id="pg-arch">
+        <div class="bc" id="bc-arch"></div>
+        <div class="fh"><i class="ti ti-file-description" style="color:var(--blue)"></i><h3 id="arch-title"></h3></div>
+        <div id="arch-list"></div>
+        <button class="btn-p"><i class="ti ti-upload"></i>Cargar nuevo archivo</button>
+      </div>
+
+      <!-- IMPLEMENTACIÓN -->
+      <div class="page" id="pg-imp">
+        <div class="bc"><span class="bc-cur">Implementación — Calidad en Salud</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+          <div class="sec-title" style="margin:0">16 módulos de implementación</div>
+        </div>
+        <div id="impl-mods"></div>
+        <div class="add-f" onclick="showToast('Función: crear nuevo módulo de implementación')"><i class="ti ti-plus"></i><span>Crear nuevo módulo de implementación</span></div>
+      </div>
+
+      <!-- IMPL INNER -->
+      <div class="page" id="pg-impl-in">
+        <div class="bc" id="bc-impl"></div>
+        <div class="fh"><i id="impl-ico" class="ti ti-folder-open"></i><h3 id="impl-title"></h3></div>
+        <div id="impl-content"></div>
+      </div>
+
+      <!-- SUBFOLDER -->
+      <div class="page" id="pg-sub">
+        <div class="bc" id="bc-sub"></div>
+        <div class="fh"><i class="ti ti-folder-open" style="color:#EF9F27"></i><h3 id="sub-title"></h3></div>
+        <div id="sub-files"></div>
+        <button class="btn-p"><i class="ti ti-upload"></i>Cargar soporte / evidencia</button>
+        <button class="btn-s" onclick="P('ai',document.getElementById('n-ai'))"><i class="ti ti-robot"></i>Generar informe con IA ↗</button>
+      </div>
+
+      <!-- ASISTENTE IA -->
+      <div class="page" id="pg-ai">
+        <div class="bc"><span class="bc-cur">Asistente IA — Powered by Claude</span></div>
+        <div class="cl-wrap">
+          <div class="cl-head"><i class="ti ti-robot"></i><span>Asistente de Calidad en Salud</span></div>
+          <div class="cl-msgs">
+            <div class="msg bot">Hola. Soy tu asistente de calidad en salud. Puedo generarte formatos de auditoría, informes con planes de mejora, presentaciones de capacitación, actas de comité y mucho más. ¿Con qué empezamos?</div>
+            <div class="msg usr">Necesito el formato de auditoría de lavado de manos</div>
+            <div class="msg bot">Perfecto. Te genero el formato según los estándares del Decreto 1011/2006. ¿Lo quieres en PDF o Word para descargar y firmar?</div>
+          </div>
+          <div class="cl-chips">
+            <div class="chip">Formato de auditoría</div>
+            <div class="chip">Informe mensual</div>
+            <div class="chip">Plan de mejora</div>
+            <div class="chip">Presentación capacitación</div>
+            <div class="chip">Acta de comité</div>
+            <div class="chip">Informe a gerencia</div>
+          </div>
+          <div class="cl-input">
+            <input type="text" placeholder="Escribe aquí lo que necesitas..."/>
+            <button>Enviar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var _macroNav='mis',_macro='Misional',_proc='',_implKey='';
+var docs=[
+  {id:'d1',codigo:'GG-MAN-001',nombre:'Manual del Sistema de Gestión de Calidad',macro:'Gerencial',proceso:'Gestión Gerencial',tipo:'Manuales Técnicos',ver:'v3',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Sep 2025',archivo:'GG-MAN-001_Manual_SGC_v3.pdf',hist:[{v:'v3',f:'Mar 2025',r:'Ligia Contreras G.',c:'Actualización estructura documental según ISO 9001:2015'},{v:'v2',f:'Ene 2024',r:'Ligia Contreras G.',c:'Inclusión de nuevos procesos misionales'},{v:'v1',f:'Abr 2022',r:'Ligia Contreras G.',c:'Creación del documento'}]},
+  {id:'d2',codigo:'PR-SIG-01',nombre:'Procedimiento Control de Documentos',macro:'Gerencial',proceso:'Sistema Integrado de Gestión',tipo:'Procedimientos',ver:'v2',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Dic 2025',archivo:'PR-SIG-01_Procedimiento_control_de_documentos.doc',hist:[{v:'v2',f:'Jun 2024',r:'Ligia Contreras G.',c:'Ajuste en flujo de aprobación y codificación'},{v:'v1',f:'Abr 2022',r:'Ligia Contreras G.',c:'Creación del documento'}]},
+  {id:'d3',codigo:'PR-OFT-04',nombre:'Procedimiento Elegibilidad Cirugías Ambulatorias de Oftalmología',macro:'Misional',proceso:'Atención de Oftalmología',tipo:'Procedimientos',ver:'v3',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Mar 2026',archivo:'PR-OFT-04_ELEGIBILIDAD_DE_LAS_CIRUGIAS_AMBULATORIAS_DE_OFTALMOLOGIA.pdf',hist:[{v:'v3',f:'Mar 2025',r:'Ligia Contreras G.',c:'Actualización criterios ASA y lista de cirugías ambulatorias'},{v:'v2',f:'Ene 2024',r:'Ligia Contreras G.',c:'Inclusión tabla de riesgo cardiovascular AHA/ACC'},{v:'v1',f:'Mar 2023',r:'Ligia Contreras G.',c:'Creación del documento'}]},
+  {id:'d4',codigo:'PT-GAS-02',nombre:'Protocolo de Preparación para Endoscopia Digestiva',macro:'Misional',proceso:'Atención de Gastroenterología',tipo:'Protocolos',ver:'v2',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Ago 2025',archivo:'PT-GAS-02_Protocolo_endoscopia.pdf',hist:[{v:'v2',f:'Feb 2025',r:'Ligia Contreras G.',c:'Actualización indicaciones de sedación'},{v:'v1',f:'Jun 2023',r:'Ligia Contreras G.',c:'Creación del documento'}]},
+  {id:'d5',codigo:'MZ-GG-01',nombre:'Matriz de Riesgos Institucional 2025',macro:'Gerencial',proceso:'Gestión Gerencial',tipo:'Matrices',ver:'v1',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Dic 2025',archivo:'MZ-GG-01_Matriz_riesgos_2025.xlsx',hist:[{v:'v1',f:'Ene 2025',r:'Ligia Contreras G.',c:'Creación del documento'}]},
+  {id:'d6',codigo:'GU-OFT-01',nombre:'Guía de Manejo Postoperatorio en Oftalmología',macro:'Misional',proceso:'Atención de Oftalmología',tipo:'Guías',ver:'v1',estado:'Obsoleto',responsable:'Ligia Contreras G.',proxRev:'—',archivo:'GU-OFT-01_Guia_postoperatorio.pdf',hist:[{v:'v1',f:'Mar 2023',r:'Ligia Contreras G.',c:'Creación — reemplazada por GU-OFT-03 en 2025'}]},
+  {id:'d7',codigo:'PG-TH-01',nombre:'Programa de Inducción Talento Humano',macro:'Apoyo',proceso:'Gestión de Talento Humano',tipo:'Programas',ver:'v2',estado:'Vigente',responsable:'Ligia Contreras G.',proxRev:'Jul 2025',archivo:'PG-TH-01_Programa_induccion_v2.pdf',hist:[{v:'v2',f:'Mar 2025',r:'Ligia Contreras G.',c:'Inclusión módulo de calidad en inducción'},{v:'v1',f:'Ene 2024',r:'Ligia Contreras G.',c:'Creación del documento'}]}
+];
+var macroColor={Gerencial:'lt-g',Misional:'lt-b',Apoyo:'lt-a'};
+var stMap={ok:{cls:'s-ok',label:'Al día',dot:'dg',ss:'ss-g'},pend:{cls:'s-pend',label:'Pendiente',dot:'da',ss:'ss-a'},alert:{cls:'s-alert',label:'Vencido',dot:'dr',ss:'ss-r'}};
+var modulos16=[
+  {k:'cro',n:'Cronogramas y cuadros de mando',st:'ok',ic:'ti-calendar',col:'#0F6E56',subs:['Cronograma Anual 2025','Cuadro de Mando Jun 2025'],sc:['Cargado','Al día']},
+  {k:'cap',n:'Capacitaciones',st:'pend',ic:'ti-users',col:'#854F0B',subs:['Abril 2025','Mayo 2025','Junio 2025'],sc:['2 capacitaciones','1 capacitación','Pendiente']},
+  {k:'com',n:'Comités Institucionales',st:'pend',ic:'ti-building-community',col:'#185FA5',subs:['Comité de Gerencia','Comité de Ética','Comité de Calidad','Comité de Historia Clínica','Comité COVE','Comité de Farmacia','Comité de Seguridad del Paciente','Comité de Residuos'],sc:['2 actas','1 acta','3 actas','0 actas','1 acta','0 actas','2 actas','1 acta']},
+  {k:'aud',n:'Auditorías Internas',st:'pend',ic:'ti-search',col:'#0F6E56',subs:['Abril 2025','Mayo 2025','Junio 2025'],sc:['3 auditorías','3 auditorías','1 de 4 completada']},
+  {k:'sia',n:'SIAU',st:'ok',ic:'ti-message-dots',col:'#185FA5',subs:['Ene 2025','Feb 2025','Mar 2025','Abr 2025','May 2025','Jun 2025'],sc:['Reportado','Reportado','Reportado','Reportado','Reportado','Al día']},
+  {k:'pam',n:'PAMEC — Ruta Crítica',st:'ok',ic:'ti-activity',col:'#0F6E56',subs:['Plan 2025','Seguimiento Q1','Seguimiento Q2'],sc:['Cargado','Cargado','En progreso']},
+  {k:'ind',n:'Indicadores de Calidad Res. 0256',st:'alert',ic:'ti-chart-line',col:'#A32D2D',subs:['Enero','Febrero','Marzo','Abril','Mayo','Junio'],sc:['Reportado','Reportado','Reportado','Reportado','Reportado','Vencido']},
+  {k:'pol',n:'Políticas Participación Social en Salud',st:'ok',ic:'ti-users-group',col:'#085041',subs:['Reporte Q1 2025','Reporte Q2 2025'],sc:['Cargado','En progreso']},
+  {k:'ord',n:'Rondas de Orden y Aseo',st:'pend',ic:'ti-list-check',col:'#854F0B',subs:['Abril 2025','Mayo 2025','Junio 2025'],sc:['Completada','Completada','Pendiente']},
+  {k:'tec',n:'Tecnovigilancia',st:'ok',ic:'ti-device-desktop',col:'#185FA5',subs:['Q1 2025','Q2 2025'],sc:['Reportado','En progreso']},
+  {k:'ron',n:'Rondas de Seguridad',st:'ok',ic:'ti-shield',col:'#0F6E56',subs:['Abril 2025','Mayo 2025','Junio 2025'],sc:['Completada','Completada','Pendiente']},
+  {k:'eve',n:'Reportes de Eventos Adversos',st:'ok',ic:'ti-alert-triangle',col:'#993C1D',subs:['Enero','Febrero','Marzo','Abril','Mayo','Junio'],sc:['0 ev','0 ev','1 ev','0 ev','0 ev','0 ev']},
+  {k:'mant',n:'Actas y Reportes de Mantenimiento',st:'alert',ic:'ti-building',col:'#A32D2D',subs:['Enero','Febrero','Marzo','Abril','Mayo','Junio'],sc:['Cargada','Cargada','Cargada','Cargada','Cargada','Vencida']},
+  {k:'aso',n:'Seguimiento Asociación de Usuarios',st:'ok',ic:'ti-heart-handshake',col:'#0F6E56',subs:['Acta Q1 2025','Acta Q2 2025'],sc:['Cargada','Pendiente']},
+  {k:'res',n:'Seguimiento Manejo de Residuos',st:'pend',ic:'ti-recycle',col:'#854F0B',subs:['Abril 2025','Mayo 2025','Junio 2025'],sc:['Cargado','Cargado','Pendiente']},
+  {k:'adi',n:'Implementaciones Adicionales',st:'ok',ic:'ti-plus-circle',col:'#185FA5',subs:[],sc:[]}
+];
+function buildBadge(){document.getElementById('badge-imp').textContent=modulos16.filter(function(m){return m.st==='pend'||m.st==='alert'}).length;}
+function buildSem(){var h='';modulos16.forEach(function(m){var s=stMap[m.st];h+='<div class="sem-row" onclick="goImpl(\''+m.k+'\')"><div class="sdot '+s.dot+'"></div><span class="sem-name">'+m.n+'</span><span class="sem-st '+s.ss+'">'+s.label+'</span></div>';});document.getElementById('sem-list').innerHTML=h;}
+function buildImplMods(){var lm={'#0F6E56':'#E1F5EE','#854F0B':'#FAEEDA','#185FA5':'#E6F1FB','#085041':'#E1F5EE','#A32D2D':'#FCEBEB','#993C1D':'#FAECE7'};var h='';modulos16.forEach(function(m){var s=stMap[m.st];h+='<div class="ic-card" onclick="goImpl(\''+m.k+'\')">';h+='<div class="mico" style="background:'+(lm[m.col]||'#eee')+';color:'+m.col+'"><i class="ti '+m.ic+'"></i></div>';h+='<div class="ic-info"><h4>'+m.n+'</h4><p>'+(m.subs.length?m.subs.length+' subcarpetas':'Sin subcarpetas aún')+'</p></div>';h+='<span class="st '+s.cls+'">'+s.label+'</span></div>';});document.getElementById('impl-mods').innerHTML=h;}
+function buildLMD(f){var lista=f&&f!=='todos'?docs.filter(function(d){return d.macro===f||d.estado===f}):docs;var h='';lista.forEach(function(d){var stCls=d.estado==='Vigente'?'lt-vig':'lt-obs';h+='<div class="lmd-card">';h+='<div class="lmd-card-head">';h+='<span class="lmd-code">'+d.codigo+'</span>';h+='<div class="lmd-doc-info">';h+='<div class="lmd-doc-name" onclick="showToast(\'Abriendo '+d.archivo+' en nueva pestaña...\')">'+d.nombre+'</div>';h+='<div class="lmd-doc-meta">';h+='<span class="lmd-tag '+macroColor[d.macro]+'">'+d.macro+'</span>';h+='<span class="lmd-tag lt-tipo">'+d.tipo+'</span>';h+='<span class="lmd-tag '+stCls+'">'+d.estado+'</span>';if(d.proxRev!=='—')h+='<span style="font-size:10px;color:var(--amber)">Próx. rev: '+d.proxRev+'</span>';h+='</div></div>';h+='<span class="lmd-ver">'+d.ver+'</span>';h+='<div class="lmd-actions"><i class="ti ti-history" title="Ver historial" onclick="toggleHist(\'hist-'+d.id+'\')"></i><i class="ti ti-download" onclick="showToast(\'Descargando '+d.archivo+'...\')"></i></div>';h+='</div>';h+='<div class="lmd-hist" id="hist-'+d.id+'">';h+='<div class="hist-title">Historial de versiones y cambios</div>';h+='<div style="font-size:11px;color:var(--text3);margin-bottom:.5rem">Responsable: '+d.responsable+'</div>';d.hist.forEach(function(hv){h+='<div class="hist-row"><span class="hist-ver">'+hv.v+'</span><span class="hist-date">'+hv.f+'</span><span class="hist-resp">'+hv.r+'</span><span class="hist-cambio">'+hv.c+'</span></div>';});if(d.proxRev!=='—')h+='<span class="hist-prox">Próxima revisión: '+d.proxRev+'</span>';h+='</div></div>';});document.getElementById('lmd-list').innerHTML=h||'<div style="padding:2rem;text-align:center;color:var(--text3)">Sin documentos con ese filtro.</div>';}
+function toggleHist(id){var el=document.getElementById(id);if(el)el.classList.toggle('open');}
+function filterLMD(f,btn){document.querySelectorAll('.lmd-filter').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');buildLMD(f);}
+function P(id,navEl){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});var pg=document.getElementById('pg-'+id);if(pg)pg.classList.add('active');if(navEl)navEl.classList.add('active');}
+function goProc(navId,macro,proc){_macroNav=navId;_macro=macro;_proc=proc;document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});document.getElementById('pg-tipos').classList.add('active');document.getElementById('n-'+navId).classList.add('active');document.getElementById('tipos-title').textContent=proc;var bc=document.getElementById('bc-tipos');bc.innerHTML='<span class="bc-link" onclick="P(\''+navId+'\',document.getElementById(\'n-'+navId+'\'))">'+macro+'</span><span class="bc-sep">›</span><span class="bc-cur">'+proc+'</span>';var tipos=['Manuales Técnicos','Programas','Procedimientos','Protocolos','Planes','Instructivos','Matrices','Guías'];var cnts=[3,2,5,4,1,0,2,1];var h='';tipos.forEach(function(t,i){h+='<div class="dt" onclick="goArch(\''+t+'\')"><i class="ti ti-file-text"></i><span>'+t+'</span><span class="dc">'+cnts[i]+' archivo'+(cnts[i]!==1?'s':'')+'</span></div>';});document.getElementById('tipos-list').innerHTML=h;}
+function goArch(tipo){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById('pg-arch').classList.add('active');document.getElementById('arch-title').textContent=tipo;var bc=document.getElementById('bc-arch');bc.innerHTML='<span class="bc-link" onclick="P(\''+_macroNav+'\',document.getElementById(\'n-'+_macroNav+'\'))">'+_macro+'</span><span class="bc-sep">›</span><span class="bc-link" onclick="goProc(\''+_macroNav+'\',\''+_macro+'\',\''+_proc+'\')">'+_proc+'</span><span class="bc-sep">›</span><span class="bc-cur">'+tipo+'</span>';var files=[{n:'PR-OFT-04_ELEGIBILIDAD_CIRUGIA_AMB_v3.pdf',d:'Mar 2025',t:'pdf'},{n:'PR-OFT-03_CONSENTIMIENTO_INFORMADO_v2.pdf',d:'Ene 2025',t:'pdf'},{n:'GU-OFT-01_CUIDADOS_POSTOPERATORIOS.docx',d:'Feb 2025',t:'doc'}];var h='';files.forEach(function(f){var ico=f.t==='pdf'?'ti-file-type-pdf':'ti-file-type-doc';var cls=f.t==='pdf'?'pdf':'doc';h+='<div class="fi"><i class="ti '+ico+' fi-icon '+cls+'"></i><span class="fi-name" onclick="showToast(\'Abriendo '+f.n+' en nueva pestaña...\')">'+f.n+'</span><span class="fi-date">'+f.d+'</span><i class="ti ti-download fi-dl" onclick="showToast(\'Descargando...\')"></i><i class="ti ti-trash fi-trash" onclick="this.closest(\'.fi\').style.opacity=\'0.4\';showToast(\'Eliminado\')"></i></div>';});document.getElementById('arch-list').innerHTML=h;}
+function goImpl(key){_implKey=key;var def=modulos16.find(function(m){return m.k===key});document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById('pg-impl-in').classList.add('active');document.getElementById('n-imp').classList.add('active');document.getElementById('bc-impl').innerHTML='<span class="bc-link" onclick="P(\'imp\',document.getElementById(\'n-imp\'))">Implementación</span><span class="bc-sep">›</span><span class="bc-cur">'+def.n+'</span>';document.getElementById('impl-title').textContent=def.n;var ico=document.getElementById('impl-ico');ico.className='ti '+def.ic;ico.style.color=def.col;var h='';if(!def.subs.length){h='<div style="padding:1.5rem 0;text-align:center;color:var(--text3);font-size:13px"><i class="ti ti-folder-off" style="font-size:28px;display:block;margin-bottom:.5rem"></i>Sin subcarpetas aún.</div>';}else{def.subs.forEach(function(s,i){h+='<div class="sf" onclick="goSub(\''+key+'\',\''+s+'\')"><i class="ti ti-folder"></i><span>'+s+'</span><small>'+def.sc[i]+'</small></div>';});}h+='<div class="add-f"><i class="ti ti-folder-plus"></i><span>Crear nueva carpeta</span></div>';if(key==='aud'||key==='cap'){h+='<br><button class="btn-p" onclick="P(\'ai\',document.getElementById(\'n-ai\'))"><i class="ti ti-robot"></i>Generar con Asistente IA ↗</button>';}document.getElementById('impl-content').innerHTML=h;}
+function goSub(key,name){var def=modulos16.find(function(m){return m.k===key});document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById('pg-sub').classList.add('active');document.getElementById('n-imp').classList.add('active');document.getElementById('sub-title').textContent=name;document.getElementById('bc-sub').innerHTML='<span class="bc-link" onclick="P(\'imp\',document.getElementById(\'n-imp\'))">Implementación</span><span class="bc-sep">›</span><span class="bc-link" onclick="goImpl(\''+key+'\')">'+def.n+'</span><span class="bc-sep">›</span><span class="bc-cur">'+name+'</span>';var hasFile=!name.includes('Pendiente')&&name!=='Junio 2025'&&name!=='Q2 2025'&&name!=='Acta Q2 2025';var h='';if(hasFile){var fn=def.n.split(' ')[0]+'_'+name.replace(/ /g,'_');h+='<div class="fi"><i class="ti ti-file-type-pdf fi-icon pdf"></i><span class="fi-name" onclick="showToast(\'Abriendo '+fn+'.pdf en nueva pestaña...\')">'+fn+'.pdf</span><span class="fi-date">'+name+'</span><i class="ti ti-download fi-dl" onclick="showToast(\'Descargando...\')"></i><i class="ti ti-trash fi-trash" onclick="this.closest(\'.fi\').style.opacity=\'0.4\';showToast(\'Eliminado\')"></i></div>';}else{h='<div style="padding:1.5rem 0;text-align:center;color:var(--text3);font-size:13px"><i class="ti ti-folder-off" style="font-size:28px;display:block;margin-bottom:.5rem"></i>Carpeta vacía. Carga el primer soporte.</div>';}document.getElementById('sub-files').innerHTML=h;}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200);}
+buildBadge();buildSem();buildImplMods();buildLMD('todos');
+</script>
+</body>
+</html>
